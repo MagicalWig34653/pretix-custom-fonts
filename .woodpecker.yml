@@ -1,9 +1,12 @@
+# Nur main und Tags bauen: dieser Schritt pusht :latest und :stable.
 when:
-  - event: [push, tag, manual]
+  - event: [push, manual]
+    branch: main
+  - event: tag
 
 steps:
   - name: docker-build-push
-    image: woodpeckerci/plugin-docker-buildx:latest
+    image: woodpeckerci/plugin-docker-buildx:6.1.2@sha256:d26b69cbe748b8a219c707e7889d5ffb3f9214bc3c480c30fe857ff85954267c
     settings:
       registry: ghcr.io
       repo: ghcr.io/magicalwig34653/pretix-modify-custom-fonts
@@ -11,6 +14,7 @@ steps:
       context: .
       platforms:
         - linux/amd64
+        - linux/arm64
       push: true
       username:
         from_secret: ghcr_username

@@ -54,15 +54,19 @@ Hinweis: Eine Familie ist erst vollständig nutzbar, wenn ein `regular`-Stil vor
 
 ## Docker
 
-Im Repository ist ein `Dockerfile` enthalten, das auf `pretix/standalone:stable` basiert, das Plugin installiert und anschließend `pretix rebuild` ausführt.
+Das `Dockerfile` basiert auf pretix `2026.7` (per Digest festgehalten), installiert dieses Plugin und die Plugins aus `requirements.txt` (exakte Versionen) und führt `pretix rebuild` aus.
 
-Beispiel:
+pretix veröffentlicht `pretix/standalone` nur für `amd64`. Für `arm64` baut das `Dockerfile` pretix aus demselben Quellstand nach dem Upstream-Dockerfile (`constraints-arm64.txt` hält die Python-Pakete gleich).
 
 ```bash
 docker build -t pretix-custom-fonts:local .
+scripts/smoke.sh              # beide Architekturen bauen und prüfen, ohne Push
+scripts/smoke.sh arm64        # nur eine Architektur
 ```
 
-In der CI wird ein Image nach `ghcr.io/magicalwig34653/pretix-modify-custom-fonts` veröffentlicht (Tags u.a. `latest`, `stable`).
+Die CI (`.woodpecker.yml`) baut nur für `main` und Tags und veröffentlicht nach `ghcr.io/magicalwig34653/pretix-modify-custom-fonts` (Tags: Commit-SHA, `latest`, `stable`).
+
+Hinweise zum nächsten Versionssprung: [docs/upgrade-2026.10.md](docs/upgrade-2026.10.md), CVE-Stand: [docs/cve-bericht-2026-12-03.md](docs/cve-bericht-2026-12-03.md).
 
 ## Lizenz
 
