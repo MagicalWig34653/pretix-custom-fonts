@@ -79,7 +79,11 @@ FROM base-${TARGETARCH}
 
 USER root
 
-RUN apt-get update && \
+# upgrade: offene Debian-Fixes schließen, die dem Basis-Image fehlen (docs/entscheidungen.md).
+# --force-confold behält die Konfigurationsdateien von pretix (nginx.conf, sudoers).
+RUN export DEBIAN_FRONTEND=noninteractive && \
+    apt-get update && \
+    apt-get upgrade -y --no-install-recommends -o Dpkg::Options::=--force-confold && \
     apt-get install -y --no-install-recommends ghostscript && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*

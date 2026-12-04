@@ -54,7 +54,7 @@ Hinweis: Eine Familie ist erst vollständig nutzbar, wenn ein `regular`-Stil vor
 
 ## Docker
 
-Das `Dockerfile` basiert auf pretix `2026.7` (per Digest festgehalten), installiert dieses Plugin und die Plugins aus `requirements.txt` (exakte Versionen) und führt `pretix rebuild` aus.
+Das `Dockerfile` basiert auf pretix `2026.7` (per Digest festgehalten), spielt offene Debian-Updates ein (`apt-get upgrade`), installiert dieses Plugin und die Plugins aus `requirements.txt` (exakte Versionen) und führt `pretix rebuild` aus.
 
 pretix veröffentlicht `pretix/standalone` nur für `amd64`. Für `arm64` baut das `Dockerfile` pretix aus demselben Quellstand nach dem Upstream-Dockerfile (`constraints-arm64.txt` hält die Python-Pakete gleich).
 
@@ -64,7 +64,9 @@ scripts/smoke.sh              # beide Architekturen bauen und prüfen, ohne Push
 scripts/smoke.sh arm64        # nur eine Architektur
 ```
 
-Die CI (`.woodpecker.yml`) baut nur für `main` und Tags und veröffentlicht nach `ghcr.io/magicalwig34653/pretix-modify-custom-fonts` (Tags: Commit-SHA, `latest`, `stable`).
+Die CI (`.woodpecker.yml`) baut nur für `main` und Tags und veröffentlicht nach `ghcr.io/magicalwig34653/pretix-modify-custom-fonts` (Tags: Commit-SHA, `latest`, `stable`). Der Server zieht neue Images **nicht** automatisch: Deploy heißt Pull und Container neu erzeugen, siehe [docs/upgrade-2026.10.md](docs/upgrade-2026.10.md#deploy-der-server-zieht-nichts-selbst).
+
+Reverse-Proxy ist Zoraxy: [docs/zoraxy.md](docs/zoraxy.md). Entscheidungen: [docs/entscheidungen.md](docs/entscheidungen.md).
 
 Hinweise zum nächsten Versionssprung: [docs/upgrade-2026.10.md](docs/upgrade-2026.10.md), CVE-Stand: [docs/cve-bericht-2026-12-03.md](docs/cve-bericht-2026-12-03.md).
 

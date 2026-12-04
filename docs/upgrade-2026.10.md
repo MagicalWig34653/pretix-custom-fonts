@@ -5,7 +5,7 @@ Stand 2026-12-03. Das Image bleibt auf `2026.7` (Inhalt: 2026.7.6). 2026.10 wurd
 ## Vorher, unabhängig vom Upgrade
 
 - Seit 2026.7.0 gab es Sicherheitsreleases bis 2026.7.6 (siehe unten). Dieser Stand des `Dockerfile` enthält 2026.7.6; dafür ist kein 2026.10 nötig. Ältere Builds bald ersetzen.
-- Seit [2026.9.2](https://pretix.eu/about/en/blog/20261117-release-2026-9-2-pretixscan-wordpress-widget/): Wenn `trust_x_forwarded_for=on` gesetzt ist, soll der vorgelagerte Reverse-Proxy `proxy_set_header X-Forwarded-For $remote_addr;` setzen statt `$proxy_add_x_forwarded_for`. Proxy-Konfiguration prüfen.
+- Seit [2026.9.2](https://pretix.eu/about/en/blog/20261117-release-2026-9-2-pretixscan-wordpress-widget/): Wenn `trust_x_forwarded_for=on` gesetzt ist, muss der vorgelagerte Reverse-Proxy `X-Forwarded-For` **überschreiben** statt anzuhängen. Der Proxy ist hier Zoraxy: Einstellung in [zoraxy.md](zoraxy.md).
 
 ## Sicherheitsreleases
 
@@ -89,4 +89,11 @@ Die Datenbank lässt sich danach nicht sicher auf 2026.7 zurückdrehen: vorher B
 4. Plugin-Versionen in `requirements.txt` anheben.
 5. `scripts/smoke.sh` für beide Architekturen.
 6. Mit einer Kopie der Produktivdatenbank migrieren und Dauer messen; PDF-Ticket und Rechnung mit eigener Schrift ansehen.
-7. Backup, dann Deploy (Lino).
+7. Backup, dann Deploy (Lino, siehe unten).
+
+## Deploy: der Server zieht nichts selbst
+Auch nach einem Merge auf `main` und einem grünen CI-Build läuft auf dem Server das alte Image, bis es von Hand geholt wird:
+1. Backup von Datenbank und `/data`.
+2. `docker pull ghcr.io/magicalwig34653/pretix-modify-custom-fonts:stable`
+3. Container aus dem neuen Image neu erzeugen (bei Compose: `docker compose up -d`). Ein bloßes `restart` behält das alte Image.
+4. Der Start wendet die Migrationen an, darunter `pretix_custom_fonts.0004` (`id` wird `bigint`, `font_file` ohne Schemaänderung).

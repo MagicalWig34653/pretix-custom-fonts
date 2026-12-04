@@ -66,6 +66,9 @@ smoke_arch() {
   check "ghostscript vorhanden" docker run --rm --platform "linux/$arch" --entrypoint gs "$image" --version
   check "apt-Listen aufgeräumt" docker run --rm --platform "linux/$arch" --entrypoint sh "$image" \
     -c 'test -z "$(find /var/lib/apt/lists -type f ! -name lock 2>/dev/null)"'
+  # Braucht Netz. Rot nach längerer Zeit mit altem Build-Cache heißt: ohne Cache neu bauen.
+  check "keine offenen Debian-Updates" docker run --rm --platform "linux/$arch" --user root --entrypoint sh "$image" \
+    -c 'apt-get update -qq && apt-get -s upgrade | tee /dev/stderr | grep -q "^0 upgraded"'
   check "Plugin-Versionen wie in requirements.txt" docker run --rm -i --platform "linux/$arch" --entrypoint python3 \
     "$image" -c '
 import sys
@@ -105,11 +108,8 @@ assert not bad, bad
   local px=(docker exec -e AUTOMIGRATE=skip "$CONTAINER" pretix)
   check "python -m pretix check" "${px[@]}" check
   check "Migrationen vollständig angewendet" "${px[@]}" migrate --check
-  # Nur Hinweis: Modell und Migrationen von pretix_custom_fonts weichen schon länger ab (font_file, id).
-  # Eine neue Migration ändert die Prod-Datenbank und ist eine eigene Entscheidung.
-  if ! "${px[@]}" makemigrations pretix_custom_fonts --check --dry-run >/dev/null 2>&1; then
-    echo "  HINWEIS  pretix_custom_fonts: Modelländerungen ohne Migration"
-  fi
+  check "pretix_custom_fonts: keine Modelländerungen ohne Migration" \
+    "${px[@]}" makemigrations pretix_custom_fonts --check --dry-run
   "${px[@]}" showmigrations pretix_custom_fonts 2>/dev/null | sed 's/^/        /'
 
   local out
